@@ -1,0 +1,178 @@
+[
+  {
+    "division": "Westmoreland",
+    "stats_2025": {
+      "murder": 33,
+      "shooting": 45,
+      "persons_injured": 23,
+      "rape": 18,
+      "robbery": 22,
+      "break_in": 25,
+      "grand_total": 143
+    },
+    "stats_2026": {
+      "murder": 23,
+      "shooting": 33,
+      "persons_injured": 26,
+      "rape": 16,
+      "robbery": 13,
+      "break_in": 23,
+      "grand_total": 108
+    },
+    "pct_change_total": "-24.5%"
+  },
+  {
+    "division": "St. James",
+    "stats_2025": {
+      "murder": 46,
+      "shooting": 47,
+      "persons_injured": 36,
+      "rape": 17,
+      "robbery": 59,
+      "break_in": 36,
+      "grand_total": 205
+    },
+    "stats_2026": {
+      "murder": 54,
+      "shooting": 50,
+      "persons_injured": 35,
+      "rape": 19,
+      "robbery": 38,
+      "break_in": 62,
+      "grand_total": 223
+    },
+    "pct_change_total": "+8.8%"
+  },
+  {
+    "division": "St. Andrew South",
+    "stats_2025": {
+      "murder": 68,
+      "shooting": 73,
+      "persons_injured": 54,
+      "rape": 14,
+      "robbery": 47,
+      "break_in": 41,
+      "grand_total": 243
+    },
+    "stats_2026": {
+      "murder": 47,
+      "shooting": 36,
+      "persons_injured": 27,
+      "rape": 14,
+      "robbery": 38,
+      "break_in": 42,
+      "grand_total": 177
+    },
+    "pct_change_total": "-27.2%"
+  },
+  {
+    "division": "Kingston Central",
+    "stats_2025": {
+      "murder": 16,
+      "shooting": 11,
+      "persons_injured": 14,
+      "rape": 7,
+      "robbery": 55,
+      "break_in": 17,
+      "grand_total": 106
+    },
+    "stats_2026": {
+      "murder": 8,
+      "shooting": 14,
+      "persons_injured": 13,
+      "rape": 1,
+      "robbery": 42,
+      "break_in": 13,
+      "grand_total": 78
+    },
+    "pct_change_total": "-26.4%"
+  },
+  {
+    "division": "Clarendon",
+    "stats_2025": {
+      "murder": 34,
+      "shooting": 33,
+      "persons_injured": 17,
+      "rape": 14,
+      "robbery": 49,
+      "break_in": 94,
+      "grand_total": 224
+    },
+    "stats_2026": {
+      "murder": 29,
+      "shooting": 27,
+      "persons_injured": 17,
+      "rape": 17,
+      "robbery": 33,
+      "break_in": 64,
+      "grand_total": 170
+    },
+    "pct_change_total": "-24.1%"
+  },
+  {
+    "division": "St. Catherine North",
+    "stats_2025": {
+      "murder": 49,
+      "shooting": 50,
+      "persons_injured": 32,
+      "rape": 41,
+      "robbery": 34,
+      "break_in": 68,
+      "grand_total": 242
+    },
+    "stats_2026": {
+      "murder": 26,
+      "shooting": 44,
+      "persons_injured": 26,
+      "rape": 42,
+      "robbery": 24,
+      "break_in": 71,
+      "grand_total": 207
+    },
+    "pct_change_total": "-14.5%"
+  },
+  {
+    "division": "Hanover",
+    "stats_2025": {
+      "murder": 19,
+      "shooting": 19,
+      "persons_injured": 6,
+      "rape": 16,
+      "robbery": 13,
+      "break_in": 34,
+      "grand_total": 101
+    },
+    "stats_2026": {
+      "murder": 14,
+      "shooting": 12,
+      "persons_injured": 7,
+      "rape": 9,
+      "robbery": 5,
+      "break_in": 24,
+      "grand_total": 64
+    },
+    "pct_change_total": "-36.6%"
+  },
+  {
+    "division": "St. Ann",
+    "stats_2025": {
+      "murder": 50,
+      "shooting": 30,
+      "persons_injured": 20,
+      "rape": 17,
+      "robbery": 52,
+      "break_in": 68,
+      "grand_total": 217
+    },
+    "stats_2026": {
+      "murder": 33,
+      "shooting": 13,
+      "persons_injured": 11,
+      "rape": 15,
+      "robbery": 28,
+      "break_in": 80,
+      "grand_total": 169
+    },
+    "pct_change_total": "-22.1%"
+  }
+]
