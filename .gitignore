@@ -1,1 +1,7 @@
-printf ".venv/\n__pycache__/\ngroup04_jcf_warehouse.duckdb\ngroup04_validation_results.txt\n.DS_Store\n" >> .gitignore
+venv/
+.venv/
+__pycache__/
+group04_mock.duckdb
+group04_jcf_warehouse.duckdb
+group04_validation_results.txt
+.DS_Store
