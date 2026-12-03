@@ -5,7 +5,7 @@ import sys
 
 import duckdb
 
-DB = "group04_mock.duckdb"  # change to Person A's real DB later
+DB = DB = "group04_jcf_warehouse.duckdb"
 con = duckdb.connect(DB)
 sql = open(sys.argv[1], encoding="utf-8").read()
 for stmt in sql.split(";"):

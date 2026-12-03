@@ -82,8 +82,7 @@ def silver_traffic_fines(con) -> None:
             TRY_CAST(regexp_replace(trim(FINE_AMOUNT), '[^0-9.]', '', 'g')
                     AS DECIMAL(12,2)) AS fine_amount_jmd,
             TRY_CAST(trim(POINTS) AS INTEGER) AS points,
-            CASE upp
-            er (trim(MCA))
+            CASE upper(trim(MCA))
                 WHEN 'Y' THEN TRUE WHEN 'YES' THEN TRUE
                 WHEN 'N' THEN FALSE WHEN 'NO' THEN FALSE
             END AS mca,
@@ -129,7 +128,7 @@ def silver_division_crime(con) -> None:
     CREATE OR REPLACE TABLE {SILVER}.s_division_crime_stats_long AS 
     SELECT division, stat_year, crime_category, incident_count
     FROM {SILVER}.s_division_crime_stats
-    UNPIVOT (incident_count FOR crime_category IN (murder, shooting, person_injured, rape, robbery, break_in, grand_total)) """)
+    UNPIVOT (incident_count FOR crime_category IN (murder, shooting, persons_injured, rape, robbery, break_in, grand_total)) """)
 
 def silver_persons(con) -> None: 
     """Clean the three operational tables (trim, type, filter phantom rows, dedupe)."""
@@ -168,7 +167,8 @@ def silver_persons(con) -> None:
     CREATE OR REPLACE TABLE {SILVER}.s_cdc_person_status_events AS WITH base AS (
     SELECT trim(CAST(event_id AS VARCHAR)) AS event_id,
             trim(CAST(person_id AS VARCHAR)) AS person_id, 
-            upper(trim(record_type)) AS record_type, 
+            upper(trim(record_type)) AS record_type,
+            trim(name) AS person_name, 
             NULLIF(trim(CAST(offence_or_age AS VARCHAR)), '') AS offence_or_age, 
             NULLIF(trim(division), '') AS division, 
             NULLIF(NULLIF(upper(trim(previous_status)), ''), 'NONE') AS previous_status,
@@ -186,49 +186,68 @@ def silver_persons(con) -> None:
     QUALIFY row_number() OVER (PARTITION BY event_id ORDER BY ingested_at DESC) = 1
     """)
 
-def silver_person_history(con) -> None: 
-    """ SCD Type 2 over (person_id, record_type).
-        Timeline = baseline snapshot row (Wanted/Missing list) + every CDC event. 
-        Each row is a *version*:
-            valid_from = when that status began
-            valid_to = valid_from of the NEXT version (half_open [from, to] => no overlaps, no gaps); 
-            NULL for the open/current version is_current = (vlid_to IS NULL)
-        A person first seen through a CDC INSERT (previous_status NONE) has no baseline, so their history starts at the CDC event. """
-    con.execute(f""" CREATE OR REPLACE TABLE {SILVER}.s_person_history AS WITH baseline AS (
-        SELECT person_id, 'WANTED' AS record_type, person_name, CAST(NULL AS VARCHAR) AS gender, CAST(NULL AS INTEGER) AS age, offence, division, status AS version_status, CAST(NULL AS VARCHAR AS previous_status, date_listed AS effective_ts, 'BASELINE' AS change_source, CAST(NULL AS VARCHAR) AS source_event_id, 0 AS seq
+def silver_person_history(con) -> None:
+    """SCD Type 2 over (person_id, record_type): baseline snapshot + every CDC event.
+    valid_to = valid_from of the next version (NULL = current version)."""
+    con.execute(f"""
+    CREATE OR REPLACE TABLE {SILVER}.s_person_history AS
+    WITH baseline AS (
+        SELECT person_id, 'WANTED' AS record_type, person_name,
+               CAST(NULL AS VARCHAR) AS gender, CAST(NULL AS INTEGER) AS age,
+               offence, division, status AS version_status,
+               CAST(NULL AS VARCHAR) AS previous_status,
+               date_listed AS effective_ts, 'BASELINE' AS change_source,
+               CAST(NULL AS VARCHAR) AS source_event_id, 0 AS seq
         FROM {SILVER}.s_wanted_persons
         UNION ALL
-        SELECT person_id, 'MISSING', person_name, gender, age, CAST(NULL AS VARCHAR), division, status, CAST(NULL AS VARCHAR), date_reported, 'BASELINE', CAST(NULL AS VARCHAR), 0
-        FROM {SILVER}. s_missing_persons),
+        SELECT person_id, 'MISSING', person_name, gender, age,
+               CAST(NULL AS VARCHAR), division, status,
+               CAST(NULL AS VARCHAR), date_reported, 'BASELINE',
+               CAST(NULL AS VARCHAR), 0
+        FROM {SILVER}.s_missing_persons
+    ),
     cdc AS (
-        SELECT person_id, record_type, person_name, CAST(NULL AS VARCHAR) AS gender, age, offence, division, new_status AS version_status, previous_status, event_ts AS effective_ts, 'CDC' AS change_source, event_id AS source_event_id, 1 AS seq
-        FROM {SILVER}. s_cdc_person_status_events),
-    unioned AS (SELECT * FROM baseline UNION ALL SELECT * FROM cdc),
-    -- carry descriptive attributes (gender/age/offence/division) forward onto CDC versions) filled AS (
-        SELECT person_id, record_type, person_name, 
-            COALESCE(gender, last_value(gender IGNORE NULLS) OVER w) AS gender, 
-            COALESCE(age, last_value(age IGNORE NULLS) OVER w) AS age,
-            COALESCE(offence, last_value(offence IGNORE NULLS) OVER w) AS offence,
-            COALESCE(division, last_value(division IGNORE NULLS) OVER w) AS division,
-            version_status, previous_status, effective_ts, change_source, source_event_id, seq 
+        SELECT person_id, record_type, person_name,
+               CAST(NULL AS VARCHAR) AS gender, age, offence, division,
+               new_status AS version_status, previous_status,
+               event_ts AS effective_ts, 'CDC' AS change_source,
+               event_id AS source_event_id, 1 AS seq
+        FROM {SILVER}.s_cdc_person_status_events
+    ),
+    unioned AS (
+        SELECT * FROM baseline
+        UNION ALL
+        SELECT * FROM cdc
+    ),
+    filled AS (
+        SELECT person_id, record_type, person_name,
+               COALESCE(gender, last_value(gender IGNORE NULLS) OVER w) AS gender,
+               COALESCE(age, last_value(age IGNORE NULLS) OVER w) AS age,
+               COALESCE(offence, last_value(offence IGNORE NULLS) OVER w) AS offence,
+               COALESCE(division, last_value(division IGNORE NULLS) OVER w) AS division,
+               version_status, previous_status, effective_ts, change_source,
+               source_event_id, seq
         FROM unioned
-        WINDOW w AS (PARTITION BY person_id, record_type ORDER BY effective_ts, seq, source_event_id)
+        WINDOW w AS (PARTITION BY person_id, record_type
+                     ORDER BY effective_ts, seq, source_event_id)
     ),
     versioned AS (
-        SELECT *, 
-            LEAD(effective_ts) OVER (PARTITIONED BY person_id, record_type ORDER BY effective_ts, seq, source_)event_id) AS valid_to_ts
-        FROM filled 
+        SELECT *,
+               LEAD(effective_ts) OVER (PARTITION BY person_id, record_type
+                                        ORDER BY effective_ts, seq, source_event_id) AS valid_to_ts
+        FROM filled
     )
     SELECT row_number() OVER (ORDER BY person_id, record_type, effective_ts, seq) AS history_key,
-        person_id, record_type, person_name, gender, age, offence, division, version_status AS current_status, -- status held during this version previous status,
-        effective_ts AS valid_from, 
-        valid_to_ts AS valid_to, 
-        (valid_to_ts IS NULL) AS is_current, 
-        change_source, source_event_id, 
-        CAST(current_timestamp AS TIMESTAMP) AS silver_created_at
+           person_id, record_type, person_name, gender, age, offence, division,
+           version_status AS current_status,
+           previous_status,
+           effective_ts AS valid_from,
+           valid_to_ts AS valid_to,
+           (valid_to_ts IS NULL) AS is_current,
+           change_source, source_event_id,
+           CAST(current_timestamp AS TIMESTAMP) AS silver_created_at
     FROM versioned
-""")
-
+    """)
 def run_silver(con) -> None:
     print(f"\n PHASE 2: SILVER ({SILVER}) ==")
     con.execute(f"CREATE SCHEMA IF NOT EXISTS {SILVER}")
@@ -242,7 +261,7 @@ def run_silver(con) -> None:
         fn(con)
         print(f" [silver] bult {label}")
     for t in ("s_traffic_fines", "s_division_crime_stats", "s_division_crime_stats_long", "s_wanted_persons", "s_missing_persons", "s_cdc_person_status_events", "s_person_history"):
-        n = con.execute(f"SELECT count(*) FRON {SILVER}.{t}"). fetchone()[0]
+        n = con.execute(f"SELECT count(*) FROM {SILVER}.{t}"). fetchone()[0]
         print(f" [silver] {SILVER}.{t:<30} rows={n}")
 
 

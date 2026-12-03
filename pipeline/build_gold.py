@@ -4,7 +4,7 @@ To switch to Person A's real database, change DB below.
 """
 import duckdb
 
-DB = "group04_mock.duckdb"
+DB = DB = "group04_jcf_warehouse.duckdb"
 con = duckdb.connect(DB)
 con.execute("CREATE SCHEMA IF NOT EXISTS group04_gold")
 
