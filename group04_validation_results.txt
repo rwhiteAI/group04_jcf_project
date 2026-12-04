@@ -1,0 +1,119 @@
+JCF validation run | 2026-12-03 20:41:48 | group=group04 duckdb 2.0.1
+
+======================================================================
+SUITE A - BRONZE INTEGRITY (Phase 1)
+======================================================================
+
+--- SQL Validation Script 1 ---
+SELECT 'b_traffic_fines' AS table_name, COUNT(*) AS row_count, MAX(ingested_at) AS latest_ingest 
+FROM group04_bronze.b_traffic_fines
+UNION ALL 
+SELECT 'b_division_crime_stats', COUNT(*), MAX(ingested_at) 
+FROM group04_bronze.b_division_crime_stats;
+
+table_name             | row_count | latest_ingest             
+-----------------------+-----------+---------------------------
+b_traffic_fines        | 20        | 2026-12-03 20:36:35.210147
+b_division_crime_stats | 8         | 2026-12-03 20:36:35.210147
+(2 rows)
+
+--- Extended Bronze audit (all five tables) ---
+SELECT 'b_traffic_fines' AS table_name, COUNT(*) AS row_count, MAX(ingested_at) AS latest_ingest, MIN(source_filename) AS source_filename FROM group04_bronze.b_traffic_fines UNION ALL 
+SELECT 'b_division_crime_stats', COUNT(*), MAX(ingested_at), MIN(source_filename) FROM group04_bronze.b_division_crime_stats UNION ALL
+SELECT 'b_raw_wanted_persons', COUNT(*), MAX(ingested_at), MIN(source_filename) FROM group04_bronze.b_raw_wanted_persons UNION ALL
+SELECT 'b_raw_missing_persons', COUNT(*), MAX(ingested_at), MIN(source_filename) FROM group04_bronze.b_raw_missing_persons UNION ALL 
+SELECT 'b_cdc_person_status_events', COUNT(*), MAX(ingested_at), MIN(source_filename) FROM group04_bronze.b_cdc_person_status_events;
+
+table_name                 | row_count | latest_ingest              | source_filename               
+---------------------------+-----------+----------------------------+-------------------------------
+b_traffic_fines            | 20        | 2026-12-03 20:36:35.210147 | jcf_traffic_fines.csv         
+b_division_crime_stats     | 8         | 2026-12-03 20:36:35.210147 | jcf_division_crime_stats.json 
+b_raw_wanted_persons       | 7         | 2026-12-03 20:36:35.210147 | jcf_persons_operational.duckdb
+b_raw_missing_persons      | 5         | 2026-12-03 20:36:35.210147 | jcf_persons_operational.duckdb
+b_cdc_person_status_events | 5         | 2026-12-03 20:36:35.210147 | jcf_persons_operational.duckdb
+(5 rows)
+
+Assertions:
+[PASS] A1 b_traffic_fines row count == source CSV rows (expected=20, got=20)
+[PASS] A2 b_division_crime_stats row count == source JSON records (expected=8, got=8)
+[PASS] A3 b_raw_wanted_persons row count == source table (expected=7, got=7)
+[PASS] A3 b_raw_missing_persons row count == source table (expected=5, got=5)
+[PASS] A3 b_cdc_person_status_events row count == source table (expected=5, got=5)
+[PASS] A4 no NULL audit columns (ingested_at, source_filename) in any Bronze table (expected=0, got=0)
+[PASS] A5 CSV landed untouched: every source cloumn is VARCHAR (currency symbols preserved) (expected=0, got=0)
+[PASS] A6 CSV headers preserved raw (CONS_NUM, FINE_AMOUNT, SECTION_OF_RTA present) (expected=3, got=3)
+[PASS] A7 JSON NOT flattened: stats_2025 and stats_2026 are STRUCT columns (expected=2, got=2)
+
+======================================================================
+SUITE B - SILVER CLEANING & SCD TYPE (Phase 2)
+======================================================================
+
+--- SQL Validation Script 2 ---
+SELECT person_id, person_name, current_status, valid_from, valid_to, is_current
+FROM group04_silver.s_person_history
+WHERE person_name IN ('DAVE EDWARDS', 'Tiana Williams')
+ORDER BY person_id, valid_from ASC;
+
+person_id | person_name    | current_status | valid_from          | valid_to            | is_current
+----------+----------------+----------------+---------------------+---------------------+-----------
+101       | DAVE EDWARDS   | WANTED         | 2026-01-10 00:00:00 | 2026-03-01 09:30:00 | False     
+101       | DAVE EDWARDS   | APPREHENDED    | 2026-03-01 09:30:00 | NULL                | True      
+201       | Tiana Williams | MISSING        | 2026-02-05 00:00:00 | 2026-03-04 11:00:00 | False     
+201       | Tiana Williams | LOCATED_SAFE   | 2026-03-04 11:00:00 | NULL                | True      
+(4 rows)
+
+--- Full SCD2 history (all persons) ---
+SELECT person_id, record_type, person_name, current_status, valid_from, valid_to, is_current, change_source
+    FROM group04_silver.s_person_history ORDER BY person_id, record_type, valid_from;
+
+person_id | record_type | person_name        | current_status | valid_from          | valid_to            | is_current | change_source
+----------+-------------+--------------------+----------------+---------------------+---------------------+------------+--------------
+101       | WANTED      | DAVE EDWARDS       | WANTED         | 2026-01-10 00:00:00 | 2026-03-01 09:30:00 | False      | BASELINE     
+101       | WANTED      | DAVE EDWARDS       | APPREHENDED    | 2026-03-01 09:30:00 | NULL                | True       | CDC          
+102       | WANTED      | LEROY GRAY         | WANTED         | 2026-01-12 00:00:00 | NULL                | True       | BASELINE     
+103       | WANTED      | ALEX THOMPSON      | WANTED         | 2026-01-15 00:00:00 | 2026-03-03 14:15:00 | False      | BASELINE     
+103       | WANTED      | ALEX THOMPSON      | APPREHENDED    | 2026-03-03 14:15:00 | NULL                | True       | CDC          
+104       | WANTED      | RAHEEM BROWN       | WANTED         | 2026-01-18 00:00:00 | NULL                | True       | BASELINE     
+105       | WANTED      | DERRICK JOHNSON    | WANTED         | 2026-01-20 00:00:00 | NULL                | True       | BASELINE     
+106       | WANTED      | CHRISTOPHER COMRIE | WANTED         | 2026-01-25 00:00:00 | NULL                | True       | BASELINE     
+107       | WANTED      | JEVAUGHN CAMPBELL  | WANTED         | 2026-02-01 00:00:00 | NULL                | True       | BASELINE     
+108       | WANTED      | SAMUEL BROWN       | WANTED         | 2026-03-05 16:45:00 | NULL                | True       | CDC          
+201       | MISSING     | Tiana Williams     | MISSING        | 2026-02-05 00:00:00 | 2026-03-04 11:00:00 | False      | BASELINE     
+201       | MISSING     | Tiana Williams     | LOCATED_SAFE   | 2026-03-04 11:00:00 | NULL                | True       | CDC          
+202       | MISSING     | Daniella McDonald  | MISSING        | 2026-02-06 00:00:00 | NULL                | True       | BASELINE     
+203       | MISSING     | Jennifer McLaren   | MISSING        | 2026-02-08 00:00:00 | NULL                | True       | BASELINE     
+204       | MISSING     | Oswald Golding     | MISSING        | 2026-02-10 00:00:00 | 2026-03-06 08:20:00 | False      | BASELINE     
+204       | MISSING     | Oswald Golding     | LOCATED_SAFE   | 2026-03-06 08:20:00 | NULL                | True       | CDC          
+205       | MISSING     | Rohjay Dennis      | MISSING        | 2026-02-12 00:00:00 | NULL                | True       | BASELINE     
+(17 rows)
+
+Assertions - sanitization & unnesting:
+[PASS] B1 s_traffic_fines keeps every non-phantom bronze row (expected=20, got=20)
+[PASS] B2 fine_amount_jmd is numeric, non-NULL, > 0 for every row (expected=0, got=0)
+[PASS] B3 fine_amount_jmd tyoed DECIMAL (no '$' / ',' text left) (expected=1, got=1)
+[PASS] B4 no leading/trailing whitespace in text columns (expected=0, got=0)
+[PASS] B5 no duplicate cons_num (expected=0, got=0)
+[PASS] B6 mca flag parsed (no NULLs) (expected=0, got=0)
+[PASS] B7 crime stats unnested: 2 rows (2025, 2026) per bronze division (expected=16, got=16)
+[PASS] B8 long crime table = 7 categories x wide rows (expected=112, got=112)
+[PASS] B9 grand_total == murder+shooting+rape+robbery+break_in (persons_injured is NOT in the total) (expected=0, got=0)
+[PASS] B10 reported pct_change_total matches recomputed (2025 -> 2026 grand_total, +/-0.1) (expected=0, got=0)
+
+Assertions - CDC / SCD Type 2:
+[PASS] B11 s_wanted_persons has no NULL keys (expected=0, got=0)
+[PASS] B11 s_missing_persons has no NULL keys (expected=0, got=0)
+[PASS] B11 s_cdc_person_status_events has no NULL keys (expected=0, got=0)
+[PASS] B12 s_person_history.valid_from never NULL (baseline dates/CDC timestamps parsed) (expected=0, got=0)
+[PASS] B13 exactly ONE is_current row per person (person_id, record_type) (expected=0, got=0)
+[PASS] B14 is_current <=> valid_to IS NULL (expected=0, got=0)
+[PASS] B15 valid_from < valid_to on every closed version (expected=0, got=0)
+[PASS] B16 no overlaps / gaps: each valid_to == next version's valid_from (expected=0, got=0)
+[PASS] B17 every CDC event became exactly one history version (expected=5, got=5)
+[PASS] B18 every baseline person (wanted + missing) has a BASELINE version (expected=12, got=12)
+[PASS] B19 CDC previous_status matches the status of the version it closes (expected=0, got=0)
+[PASS] B20 DAVE EDWARDS timeline == ['WANTED', 'APPREHENDED']  (got=['WANTED', 'APPREHENDED'])
+[PASS] B20 Tiana Williams timeline == ['MISSING', 'LOCATED_SAFE']  (got=['MISSING', 'LOCATED_SAFE'])
+
+======================================================================
+SUMMARY: 32/32 passed | hard failures: 0 | warnings: 0
+======================================================================
