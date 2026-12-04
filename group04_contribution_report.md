@@ -12,12 +12,12 @@ JCF Medallion Pipeline | AAI4002
 ## Individual work
 ### Jo-Anna Martinez: Bronze, Silver and their tests
 
-**Phase 1, Bronze**
+**Phase 1 - Bronze**
 - Wrote `group04_pipeline.py`: lands the CSV, JSON and operational DuckDB tables into
   `group04_bronze` with `ingested_at` and `source_filename`, no transformation, append-only.
 - Kept the CSV as raw text and the JSON nested, as the specification requires.
  
-**Phase 2, Silver**
+**Phase 2 - Silver**
 - Cleaned the fines (currency symbols, whitespace, types, phantom rows) and unnested the
   division crime JSON into per-year and long tables.
 - Built `s_person_history`, the SCD Type 2 history, from the baseline tables and the CDC events.
@@ -29,14 +29,14 @@ JCF Medallion Pipeline | AAI4002
   `group04_validation_results.txt`.
 
 ###Richardo White: Gold, app and Gold tests
-**Phase 3, Gold**
+**Phase 3 - Gold**
 - Gold star schema in `build_gold.py` (`dim_division`, `dim_person`, `dim_offence`,
   `fact_divisional_crime`, `fact_traffic_fines`, `fact_person_status`).
 - `gold_queries.sql`: divisional crime ranking (`RANK()`, `DENSE_RANK()`), fine escalation
   with running totals and `ROWS BETWEEN` moving averages, and resolution analytics.
 - Supporting scripts `build_mock_silver.py` and `run_sql.py`.
  
-**Phase 4, App**
+**Phase 4 - App**
 - `group04_jcf_analytics_app.py`: Bronze, Silver and Gold views. `<update status>`
  
 **Test cases**
