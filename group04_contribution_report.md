@@ -37,22 +37,21 @@ JCF Medallion Pipeline | AAI4002
 - Supporting scripts `build_mock_silver.py` and `run_sql.py`.
  
 **Phase 4 - App**
-- `group04_jcf_analytics_app.py`: Bronze, Silver and Gold views. `<update status>`
+- `group04_jcf_analytics_app.py`: Bronze, Silver and Gold views. 
  
 **Test cases**
 - Gold layer tests, including the specification's Validation Script 3.
-  `<list the checks and where they live>`
  
 **Documentation**
-- Gold sections of the README and of `group04_schema_docs.md`. `<update status>`
+- Gold sections of the README and of `group04_schema_docs.md`.
 
 ## Shared work (Jo-Anna and Richardo): code quality, documentation, report, video
  
 | Task | Done by |
 |---|---|
-| Modular pipeline structure and clean repository layout | `Richardo & Jo-Anna>` |
+| Modular pipeline structure and clean repository layout | Richardo & Jo-Anna |
 | README (Phases 1 and 2 section by Jo-Anna, Gold section by Richardo, merged into one file)|
-| Data dictionary `group04_schema_docs.md` (Bronze and Silver by Jo-Anna, Gold by Richardo) | `<name(s)>` |
+| Data dictionary `group04_schema_docs.md` (Bronze and Silver by Jo-Anna, Gold by Richardo) |
 | Contribution report | Jo-Anna & Richardo |
-| 15-minute video presentation (layers and transformations) | `Jo-Anna (Bronze & Silver) & Richardo (Gold) ` |
-| Repository setup | `Richardo` |
+| 15-minute video presentation (layers and transformations) | Jo-Anna (Bronze & Silver) & Richardo (Gold) |
+| Repository setup | Richardo |
