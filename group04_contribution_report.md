@@ -28,7 +28,7 @@ JCF Medallion Pipeline | AAI4002
 - Ran the pipeline and validation, fixed the errors found, and saved the results in
   `group04_validation_results.txt`.
 
-###Richardo White: Gold, app and Gold tests
+### Richardo White: Gold, app and Gold tests
 **Phase 3 - Gold**
 - Gold star schema in `build_gold.py` (`dim_division`, `dim_person`, `dim_offence`,
   `fact_divisional_crime`, `fact_traffic_fines`, `fact_person_status`).
