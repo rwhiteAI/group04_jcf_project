@@ -10,7 +10,7 @@ JCF Medallion Pipeline | AAI4002
 | Richardo White | Phase 3 (Gold star schema and window analytics), Phase 4 (app) and the Gold test cases | Code quality, documentation, contribution report, video |
 
 ## Individual work
-###Jo-Anna Martinez: Bronze, Silver and their tests
+### Jo-Anna Martinez: Bronze, Silver and their tests
 
 **Phase 1, Bronze**
 - Wrote `group04_pipeline.py`: lands the CSV, JSON and operational DuckDB tables into
