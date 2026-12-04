@@ -1,0 +1,73 @@
+﻿dim_division 13
+dim_person 13
+dim_offence 20
+fact_divisional_crime 8
+fact_traffic_fines 20
+fact_person_status 17
+[('St. James', 54, 1, 1), ('St. Andrew South', 47, 2, 2), ('St. Ann', 33, 3, 3), ('Clarendon', 29, 4, 4), ('St. Catherine North', 26, 5, 5), ('Westmoreland', 23, 6, 6), ('Hanover', 14, 7, 7), ('Kingston Central', 8, 8, 8)]
+['Count']
+
+['division', 'crime_category', 'cnt_2025', 'cnt_2026', 'change_abs', 'change_pct', 'share_pct_2026', 'rk', 'drk']
+('St. Ann', 'break_in', 68, 80, 12, 17.6, 21.1, 1, 1)
+('St. Catherine North', 'break_in', 68, 71, 3, 4.4, 18.7, 2, 2)
+('Clarendon', 'break_in', 94, 64, -30, -31.9, 16.9, 3, 3)
+('St. James', 'grand_total', 205, 223, 18, 8.8, 18.6, 1, 1)
+('St. Catherine North', 'grand_total', 242, 207, -35, -14.5, 17.3, 2, 2)
+('St. Andrew South', 'grand_total', 243, 177, -66, -27.2, 14.8, 3, 3)
+('St. James', 'murder', 46, 54, 8, 17.4, 23.1, 1, 1)
+('St. Andrew South', 'murder', 68, 47, -21, -30.9, 20.1, 2, 2)
+('St. Ann', 'murder', 50, 33, -17, -34.0, 14.1, 3, 3)
+('St. James', 'persons_injured', 36, 35, -1, -2.8, 21.6, 1, 1)
+('St. Andrew South', 'persons_injured', 54, 27, -27, -50.0, 16.7, 2, 2)
+('St. Catherine North', 'persons_injured', 32, 26, -6, -18.8, 16.0, 3, 3)
+('Westmoreland', 'persons_injured', 23, 26, 3, 13.0, 16.0, 3, 3)
+('St. Catherine North', 'rape', 41, 42, 1, 2.4, 31.6, 1, 1)
+('St. James', 'rape', 17, 19, 2, 11.8, 14.3, 2, 2)
+('Clarendon', 'rape', 14, 17, 3, 21.4, 12.8, 3, 3)
+('Kingston Central', 'robbery', 55, 42, -13, -23.6, 19.0, 1, 1)
+('St. Andrew South', 'robbery', 47, 38, -9, -19.1, 17.2, 2, 2)
+('St. James', 'robbery', 59, 38, -21, -35.6, 17.2, 2, 2)
+('St. James', 'shooting', 47, 50, 3, 6.4, 21.8, 1, 1)
+('St. Catherine North', 'shooting', 50, 44, -6, -12.0, 19.2, 2, 2)
+('St. Andrew South', 'shooting', 73, 36, -37, -50.7, 15.7, 3, 3)
+
+['Count']
+
+['cons_num', 'description', 'points', 'fine_amount_jmd', 'penalty_tier', 'running_total_fines', 'moving_avg_3']
+(18, 'Driver Failing to Cause Passenger To Wear Seatbelt', 2, Decimal('2000.00'), 1, Decimal('2000.00'), 2000.0)
+(11, 'Child Without Child Restraint System In Motor Vehicle', 4, Decimal('5000.00'), 2, Decimal('7000.00'), 3500.0)
+(37, 'Exceeding Speed Limit; 16-32 Kilometers Per Hour', 2, Decimal('6000.00'), 3, Decimal('13000.00'), 4333.33)
+(82, 'No Helmet', 2, Decimal('8000.00'), 4, Decimal('21000.00'), 6333.33)
+(15, 'Disobeying Traffic Light Or Stop Sign', 6, Decimal('10000.00'), 5, Decimal('31000.00'), 8000.0)
+(28, 'Driving/Operating Motor Vehicle While Using Electronic Communication Device', 4, Decimal('10000.00'), 5, Decimal('41000.00'), 9333.33)
+(126, 'Smoking Ganja While Driving Or Attempting To Drive', 2, Decimal('10000.00'), 5, Decimal('51000.00'), 10000.0)
+(141, 'Using Electronic Communication Device While Driving', 4, Decimal('10000.00'), 5, Decimal('61000.00'), 10000.0)
+(146, 'Using Wireless Communication Device To Send Electronic Message While Driving', 0, Decimal('10000.00'), 5, Decimal('71000.00'), 10000.0)
+(6, 'Careless Driving Where No Collision Occurs', 4, Decimal('11000.00'), 6, Decimal('82000.00'), 10333.33)
+(1, "Aid And Abet No Driver's Licence or Permit", 0, Decimal('15000.00'), 7, Decimal('97000.00'), 12000.0)
+(39, 'Exceeding Speed Limit; 50 Or More Kilometers Per Hour', 6, Decimal('15000.00'), 7, Decimal('112000.00'), 13666.67)
+(88, 'No Valid Certificate Of Fitness', 0, Decimal('15000.00'), 7, Decimal('127000.00'), 15000.0)
+(31, 'Exceeding Speed Limit In Construction Zone; 33-49 Kilometers Per Hour', 6, Decimal('20000.00'), 8, Decimal('147000.00'), 16666.67)
+(83, 'No Motor Vehicle Insurance', 0, Decimal('20000.00'), 8, Decimal('167000.00'), 18333.33)
+(5, 'Careless Driving Causing Collision', 10, Decimal('25000.00'), 9, Decimal('192000.00'), 21666.67)
+(115, "Operating Motor Vehicle Without Driver's Licence/Permit", 14, Decimal('40000.00'), 10, Decimal('232000.00'), 28333.33)
+(124, 'Selling or distributing photographic image captured by enforcement device', 0, Decimal('50000.00'), 11, Decimal('282000.00'), 38333.33)
+(41, 'Excess Weight 1001-5000 Kilogram', 0, Decimal('100000.00'), 12, Decimal('382000.00'), 63333.33)
+(7, 'Carrying dangerous goods without transport emergency cards', 0, Decimal('175000.00'), 13, Decimal('557000.00'), 108333.33)
+
+['Count']
+
+['division', 'record_type', 'total_cases', 'resolved_cases', 'resolution_pct', 'division_total_cases', 'division_resolved_cases', 'division_resolution_pct', 'share_of_all_resolved_pct']
+('Clarendon', 'WANTED', 1, 0, 0.0, 1, 0, 0.0, 0.0)
+('Kingston Central', 'WANTED', 1, 0, 0.0, 1, 0, 0.0, 0.0)
+('Kingston Eastern', 'MISSING', 1, 0, 0.0, 1, 0, 0.0, 0.0)
+('Kingston Western', 'WANTED', 1, 0, 0.0, 1, 0, 0.0, 0.0)
+('Manchester', 'MISSING', 1, 1, 100.0, 1, 1, 100.0, 25.0)
+('St. Andrew Central', 'MISSING', 1, 1, 100.0, 1, 1, 100.0, 25.0)
+('St. Andrew South', 'WANTED', 1, 1, 100.0, 1, 1, 100.0, 25.0)
+('St. Ann', 'MISSING', 1, 0, 0.0, 1, 0, 0.0, 0.0)
+('St. Catherine North', 'WANTED', 1, 0, 0.0, 1, 0, 0.0, 0.0)
+('St. Catherine South', 'MISSING', 1, 0, 0.0, 1, 0, 0.0, 0.0)
+('St. James', 'WANTED', 2, 1, 50.0, 2, 1, 50.0, 25.0)
+('Westmoreland', 'WANTED', 1, 0, 0.0, 1, 0, 0.0, 0.0)
+
