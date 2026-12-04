@@ -1,6 +1,8 @@
-# JCF Medallion Pipeline: Bronze and Silver (Phases 1-2)
- 
+# JCF Medallion Pipeline
+
 Group 04: Jo-Anna Martinez & Richardo White
+
+## Bronze and Silver (Phases 1-2)
 
 Loads the three raw JCF files into a Bronze layer, then cleans them into Silver, including
 an SCD Type 2 person history. Output is one warehouse file, `group04_jcf_warehouse.duckdb`
