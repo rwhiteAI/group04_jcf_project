@@ -51,7 +51,7 @@ JCF Medallion Pipeline | AAI4002
 |---|---|
 | Modular pipeline structure and clean repository layout | Richardo & Jo-Anna |
 | README (Phases 1 and 2 section by Jo-Anna, Gold section by Richardo, merged into one file)|
-| Data dictionary `group04_schema_docs.md` (Bronze and Silver by Jo-Anna, Gold by Richardo) |
+| Data dictionary `group04_schema_docs.md`| Jo-Anna (Bronze & Silver by, Richardo (Gold & UI) |
 | Contribution report | Jo-Anna & Richardo |
 | 15-minute video presentation (layers and transformations) | Jo-Anna (Bronze & Silver) & Richardo (Gold) |
 | Repository setup | Richardo |
