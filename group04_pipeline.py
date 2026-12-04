@@ -259,7 +259,7 @@ def run_silver(con) -> None:
     ]
     for label, fn in steps:
         fn(con)
-        print(f" [silver] bult {label}")
+        print(f" [silver] built {label}")
     for t in ("s_traffic_fines", "s_division_crime_stats", "s_division_crime_stats_long", "s_wanted_persons", "s_missing_persons", "s_cdc_person_status_events", "s_person_history"):
         n = con.execute(f"SELECT count(*) FROM {SILVER}.{t}"). fetchone()[0]
         print(f" [silver] {SILVER}.{t:<30} rows={n}")
@@ -268,7 +268,7 @@ def run_silver(con) -> None:
 def main() -> int: 
     ap = argparse.ArgumentParser(description="JCF medallion pipeline: Bronze + Silver")
     ap.add_argument("--data-dir", default=".", help="folder holding the 3 source files")
-    ap.add_argument("--db", default="DB_FILE", help="target DuckDB warehouse file")
+    ap.add_argument("--db", default=DB_FILE, help="target DuckDB warehouse file")
     ap.add_argument("--phase", choices=["bronze", "silver", "all"], default="all")
     ap.add_argument("--rebuild", action="store_true", help="drop the group's bronze/silver schemas before running")
     args = ap.parse_args()
