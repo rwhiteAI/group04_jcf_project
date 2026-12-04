@@ -47,7 +47,7 @@ def main() -> int:
 
     con = duckdb.connect(args.db, read_only=True)
     con.execute(f"ATTACH '{q(data_dir / SRC_DUCK)}' AS src_ops (READ_ONLY)")
-    out(f"JCF validation run | {datetime.now():%Y-%m-%d %H:%M:%S} | group={GROUP} duckdb {duckdb.__verison__}")
+    out(f"JCF validation run | {datetime.now():%Y-%m-%d %H:%M:%S} | group={GROUP} duckdb {duckdb.__version__}")
     B, S = BRONZE, SILVER
 
 #Suite A
