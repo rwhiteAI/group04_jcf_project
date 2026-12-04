@@ -47,22 +47,26 @@ def main() -> int:
 
     con = duckdb.connect(args.db, read_only=True)
     con.execute(f"ATTACH '{q(data_dir / SRC_DUCK)}' AS src_ops (READ_ONLY)")
-    out(f"JCF validation run | {datetime.now():%Y-%m-%d %H:%M:%S} | group={GROUP} duckdb {duckdb.__verison__}")
+    out(f"JCF validation run | {datetime.now():%Y-%m-%d %H:%M:%S} | group={GROUP} duckdb {duckdb.__version__}")
     B, S = BRONZE, SILVER
 
 #Suite A
     out("\n" + "=" * 70 + "\nSUITE A - BRONZE INTEGRITY (Phase 1)\n" + "=" * 70)
     show(con, "SQL Validation Script 1", f"""
-SELECT 'b_traffic_fines' AS table_name. COUNT(*) AS row_count, MAX(ingested_at) AS latest_ingest 
+SELECT 'b_traffic_fines' AS table_name, COUNT(*) AS row_count, MAX(ingested_at) AS latest_ingest 
 FROM {B}.b_traffic_fines
 UNION ALL 
 SELECT 'b_division_crime_stats', COUNT(*), MAX(ingested_at) 
 FROM {B}.b_division_crime_stats; """)
     show(con, "Extended Bronze audit (all five tables)", f"""
-SELECT 'b_traffic_fines' AS table_name, COUNT(*) AS row_count, MAX(ingested_at) AS latest_ingest, MIN(source_filename) AS source_filename FROM {B}.b_traffic_fines UNION ALL 
+SELECT 'b_traffic_fines' AS table_name, COUNT(*) AS row_count, MAX(ingested_at) AS latest_ingest, MIN(source_filename) AS source_filename FROM {B}.b_traffic_fines
+UNION ALL
 SELECT 'b_division_crime_stats', COUNT(*), MAX(ingested_at), MIN(source_filename) FROM {B}.b_division_crime_stats
+UNION ALL
 SELECT 'b_raw_wanted_persons', COUNT(*), MAX(ingested_at), MIN(source_filename) FROM {B}.b_raw_wanted_persons
+UNION ALL
 SELECT 'b_raw_missing_persons', COUNT(*), MAX(ingested_at), MIN(source_filename) FROM {B}.b_raw_missing_persons
+UNION ALL
 SELECT 'b_cdc_person_status_events', COUNT(*), MAX(ingested_at), MIN(source_filename) FROM {B}.b_cdc_person_status_events;""")
 
     out("\nAssertions:")
@@ -72,7 +76,7 @@ SELECT 'b_cdc_person_status_events', COUNT(*), MAX(ingested_at), MIN(source_file
     check(con, "A2 b_division_crime_stats row count == source JSON records", f"SELECT count(*) FROM {B}.b_division_crime_stats", json_n)
     for t in ("raw_wanted_persons", "raw_missing_persons", "cdc_person_status_events"):
         src_n = con.execute(f"SELECT count(*) FROM src_ops.main.{t}").fetchone()[0]
-        check(con, "A3 b_{t} row count == source table", f"SELECT count(*) FROM {B}.b_{t}", src_n)
+        check(con, f"A3 b_{t} row count == source table", f"SELECT count(*) FROM {B}.b_{t}", src_n)
 
     all_bronze = " UNION ALL ".join(
         f"SELECT ingested_at, source_filename FROM {B}.{t}"
@@ -174,7 +178,7 @@ ORDER BY person_id, valid_from ASC;""")
     out(f"SUMMARY: {passed}/{len(_results)} passed | hard failures: {hard_fail} | warnings: {warns}")
     out("=" * 70)
 
-    Path(OUT_FILE).write_text("\n".join(_lines), encodings="utf-8")
+    Path(OUT_FILE).write_text("\n".join(_lines), encoding="utf-8")
     print(f"\nResults saved to {OUT_FILE}")
     con.close()
     return 1 if hard_fail else 0
