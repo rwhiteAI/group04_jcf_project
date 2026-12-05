@@ -235,4 +235,128 @@ overlap or leave gaps.
  
 ---
  
-# Gold layer (`group04_gold`)
+
+## Gold Layer (group04_gold)
+
+The Gold layer is a star schema built from group04_silver by `pipeline/build_gold.py`. Analytical views are defined in `pipeline/gold_queries.sql`.
+
+### Relationships
+- fact_person_status joins to dim_person (person_key) and dim_division (division_key).
+- fact_traffic_fines joins to dim_offence (offence_key).
+- fact_divisional_crime joins to dim_division (division_key).
+
+### dim_division
+Grain: one row per police division. 13 rows. Includes divisions that appear in crime statistics or in person records, so it is larger than the 8 divisions in the crime data.
+
+| Column | Type | Description |
+|---|---|---|
+| division_key | BIGINT | Surrogate key |
+| division_name | VARCHAR | Division name |
+
+### dim_person
+Grain: one row per person. 13 rows. Attributes come from each person's current version in s_person_history.
+
+| Column | Type | Description |
+|---|---|---|
+| person_key | BIGINT | Surrogate key |
+| person_id | VARCHAR | Source person ID |
+| person_name | VARCHAR | Person's name |
+| record_type | VARCHAR | WANTED or MISSING |
+| gender | VARCHAR | Missing persons only, otherwise NULL |
+| age | INTEGER | Missing persons only, otherwise NULL |
+| offence | VARCHAR | Wanted persons only, otherwise NULL |
+
+### dim_offence
+Grain: one row per traffic offence. 20 rows.
+
+| Column | Type | Description |
+|---|---|---|
+| offence_key | BIGINT | Surrogate key |
+| cons_num | INTEGER | Source offence number |
+| description | VARCHAR | Offence description |
+| section_of_rta | VARCHAR | Section of the Road Traffic Act |
+| mca | BOOLEAN | MCA flag |
+
+### fact_divisional_crime
+Grain: one row per division. 8 rows. Years are pivoted into columns.
+
+| Column | Type | Description |
+|---|---|---|
+| division_key | BIGINT | Link to dim_division |
+| division | VARCHAR | Division name |
+| murder_2025, murder_2026 | INTEGER | Murders per year |
+| shooting_2025, shooting_2026 | INTEGER | Shootings per year |
+| persons_injured_2025, persons_injured_2026 | INTEGER | Persons injured per year |
+| rape_2025, rape_2026 | INTEGER | Rapes per year |
+| robbery_2025, robbery_2026 | INTEGER | Robberies per year |
+| break_in_2025, break_in_2026 | INTEGER | Break-ins per year |
+| grand_total_2025, grand_total_2026 | INTEGER | Reported grand total per year (does not include persons injured) |
+| reported_pct_change_total | DECIMAL(6,2) | Percentage change in grand total as reported in the source |
+
+### fact_traffic_fines
+Grain: one row per offence. 20 rows.
+
+| Column | Type | Description |
+|---|---|---|
+| offence_key | BIGINT | Link to dim_offence |
+| cons_num | INTEGER | Source offence number |
+| fine_amount_jmd | DECIMAL(12,2) | Fine in Jamaican dollars |
+| points | INTEGER | Licence points |
+
+### fact_person_status
+Grain: one row per SCD Type 2 version of a person's status. 17 rows.
+
+| Column | Type | Description |
+|---|---|---|
+| history_key | BIGINT | Key from s_person_history |
+| person_key | BIGINT | Link to dim_person |
+| division_key | BIGINT | Link to dim_division |
+| record_type | VARCHAR | WANTED or MISSING |
+| current_status | VARCHAR | Status held during this version |
+| previous_status | VARCHAR | Status before this version, NULL for baseline |
+| valid_from | TIMESTAMP | When this version began |
+| valid_to | TIMESTAMP | When it ended, NULL if current |
+| is_current | BOOLEAN | TRUE for the active version |
+| change_source | VARCHAR | BASELINE or CDC |
+
+### v_division_crime_ranking
+Query 1. One row per division and crime category (8 divisions x 7 categories = 56 rows). Uses CTEs, RANK() and DENSE_RANK() partitioned by category.
+
+| Column | Type | Description |
+|---|---|---|
+| division | VARCHAR | Division name |
+| crime_category | VARCHAR | murder, shooting, persons_injured, rape, robbery, break_in or grand_total |
+| cnt_2025, cnt_2026 | INTEGER | Incident counts |
+| change_abs | INTEGER | cnt_2026 minus cnt_2025 |
+| change_pct | DOUBLE | Percentage change from 2025 to 2026 |
+| share_pct_2026 | DOUBLE | Division's share of the 2026 total for that category |
+| rk | BIGINT | RANK() by 2026 count within the category |
+| drk | BIGINT | DENSE_RANK() by 2026 count within the category |
+
+### v_fine_escalation
+Query 2. One row per offence, ordered by fine amount. Uses explicit ROWS BETWEEN window frames.
+
+| Column | Type | Description |
+|---|---|---|
+| cons_num | INTEGER | Offence number |
+| description | VARCHAR | Offence description |
+| points | INTEGER | Licence points |
+| fine_amount_jmd | DECIMAL(12,2) | Fine in JMD |
+| penalty_tier | BIGINT | DENSE_RANK() of the fine amount |
+| running_total_fines | DECIMAL | ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW |
+| moving_avg_3 | DOUBLE | ROWS BETWEEN 2 PRECEDING AND CURRENT ROW, average of 3 offences |
+
+### v_resolution_analytics
+Query 3. One row per division and person category, based on each person's current status. A case is resolved when the status is APPREHENDED or LOCATED_SAFE.
+
+| Column | Type | Description |
+|---|---|---|
+| division | VARCHAR | Division name |
+| record_type | VARCHAR | WANTED or MISSING |
+| total_cases | BIGINT | Persons in this division and category |
+| resolved_cases | BIGINT | Persons resolved |
+| resolution_pct | DOUBLE | resolved_cases / total_cases x 100 |
+| division_total_cases | BIGINT | Window total over the division |
+| division_resolved_cases | BIGINT | Window total over the division |
+| division_resolution_pct | DOUBLE | Division-level resolution rate |
+| share_of_all_resolved_pct | DOUBLE | Share of all resolved cases across divisions |
