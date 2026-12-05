@@ -102,9 +102,7 @@ Source: `cdc_person_status_events`. One row per status change.
 | event_timestamp | as in source | When the change happened |
 | ingested_at | TIMESTAMP | Audit: load time |
 | source_filename | VARCHAR | Audit: source file |
- 
-Types marked "as in source" are copied from the operational database. Confirm with
-`DESCRIBE group04_bronze.<table>;`.
+ 
  
 ---
  
@@ -232,7 +230,8 @@ overlap or leave gaps.
 | change_source | VARCHAR | `BASELINE` or `CDC` |
 | source_event_id | VARCHAR | CDC `event_id`; NULL on baseline rows |
 | silver_created_at | TIMESTAMP | When the Silver row was built |
- 
+
+
 ---
  
 
