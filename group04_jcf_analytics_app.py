@@ -1,7 +1,4 @@
 """Group 04 - JCF Analytics App (Streamlit).
-Run from the project root:
-    .\\venv\\Scripts\\python.exe -m streamlit run group04_jcf_analytics_app.py
-Reads the warehouse built by group04_pipeline.py and pipeline/build_gold.py.
 """
 from pathlib import Path
 
