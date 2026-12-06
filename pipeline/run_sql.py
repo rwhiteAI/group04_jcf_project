@@ -1,5 +1,4 @@
 """Runs every statement in a .sql file against the DB and prints SELECT results.
-Usage (from project root):  .\\venv\\Scripts\\python.exe pipeline\\run_sql.py pipeline\\gold_queries.sql
 """
 import sys
 
