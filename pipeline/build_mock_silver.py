@@ -1,6 +1,5 @@
 """Builds group04_mock.duckdb with mock Silver tables matching Person A's schemas.
 Run from the project root:  .\\venv\\Scripts\\python.exe pipeline\\build_mock_silver.py
-Reads the real files in data/. Throwaway: Person B uses it until A's real Silver is ready.
 """
 import csv
 import json
