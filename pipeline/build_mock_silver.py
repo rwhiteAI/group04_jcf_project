@@ -1,4 +1,4 @@
-"""Builds group04_mock.duckdb with mock Silver tables matching Person A's schemas.
+"""
 Run from the project root:  .\\venv\\Scripts\\python.exe pipeline\\build_mock_silver.py
 """
 import csv
