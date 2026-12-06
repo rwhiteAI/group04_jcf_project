@@ -1,6 +1,5 @@
 """Builds group04_gold star schema from group04_silver.
 Run from the project root:  .\\venv\\Scripts\\python.exe pipeline\\build_gold.py
-To switch to Person A's real database, change DB below.
 """
 import duckdb
 
